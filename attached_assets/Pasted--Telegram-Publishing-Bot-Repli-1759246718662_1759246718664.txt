@@ -1,0 +1,110 @@
+بناء مشروع بايثون كامل: Telegram Publishing Bot (مورد محتوى استثماري عربي تلقائي) يعمل في بيئة Replit (AI Agent).
+
+المتطلبات العامة:
+- لغة: Python 3.11+
+- أسلوب برمجي: asynchronous (async/await) مع typing, dataclasses, ممارسات حديثة.
+- التشغيل المستمر داخل Replit (دون الحاجة لـ Docker).
+- استخدام Secrets في Replit لتخزين مفاتيح API بأمان.
+- تصميم المشروع بشكل modular: app/, services/, db/, bot/, utils/.
+- README يشرح خطوات التشغيل في Replit.
+
+المفاتيح (Secrets) التي سيستخدمها المشروع:
+- GEMINI_API_KEY
+- TELEGRAM_BOT_TOKEN
+- TELEGRAM_ADMIN_ID
+- TELEGRAM_CHANNEL_ID
+- NEWSAPI_KEY
+- FINNHUB_KEY
+- ALPHAVANTAGE_KEY
+- COINGECKO_KEY
+- UNSPLASH_KEY
+- DATABASE_URL (إذا PostgreSQL مضافة كـ Replit add-on، أو Replit DB)
+
+المكونات المطلوبة:
+
+1. **التكامل مع المصادر**:
+   - NewsAPI, Finnhub, Alpha Vantage, CoinGecko, Unsplash.
+   - استخدام requests/HTTPX (async).
+   - حفظ hash لكل مقال لمنع التكرار.
+
+2. **معالجة الذكاء الاصطناعي (Gemini)**:
+   - استدعاء Gemini API لإعادة صياغة المحتوى بالعربية بالكامل.
+   - إخراج JSON مضبوط (ai_summary, keywords, sentiment, tags, investment_score, rationale).
+   - حفظ الـprompt المستخدم ونتيجته في DB (audit).
+
+3. **قاعدة البيانات**:
+   - الخيار 1: Replit DB (إذا المطلوب خفيف).
+   - الخيار 2: PostgreSQL (عبر Add-on Replit).
+   - ORM: SQLAlchemy (async).
+   - جداول: sources, ideas, ai_analysis, schedules, users, audit_logs.
+
+4. **النشر على تليجرام**:
+   - استخدام مكتبة python-telegram-bot v20+ (async).
+   - نشر المحتوى النهائي (عنوان + ملخص بالعربية + صورة من Unsplash + تقييم استثماري).
+   - اعتماد قناتنا كمصدر وحيد (لا ذكر للمصدر الأصلي).
+
+5. **الجدولة والأتمتة**:
+   - استخدام مكتبة APScheduler (async).
+   - جدولة نشر أفكار جديدة كل X ساعة.
+   - مرونة في تعديل الجدولة عبر أوامر البوت.
+
+6. **البوت للتحكم**:
+   - أوامر متاحة للمشرف (ADMIN ID فقط):
+     - /status : حالة البوت.
+     - /ideas : عرض آخر الأفكار.
+     - /view <id> : تفاصيل فكرة.
+     - /approve <id> : اعتماد فكرة للنشر.
+     - /schedule <id> <ISO_DATETIME> : جدولة نشر يدوي.
+     - /publish_now <id> : نشر مباشر.
+     - /stop و /resume : إيقاف / تشغيل الجدولة.
+   - استخدام Inline Keyboards لسهولة التحكم.
+
+7. **واجهة بسيطة (اختياري)**:
+   - API صغير بـFastAPI يعمل داخل Replit:
+     - /health : فحص الحالة.
+     - /ideas : عرض الأفكار المخزنة (JSON).
+   - Swagger UI لتوثيق.
+
+8. **الإثراء بالصور (Unsplash)**:
+   - استخدام keywords المستخرجة لجلب صورة عالية الجودة.
+   - تخزين الرابط في DB وربطه مع كل فكرة.
+
+9. **المراقبة واللوج**:
+   - Logging مرتب (structlog أو logging + JSON).
+   - عداد للأفكار المنشورة، الأخطاء، زمن الاستجابة.
+   - رفع إشعار إلى ADMIN عبر البوت إذا حدث خطأ مهم.
+
+10. **ممارسات Replit**:
+   - حفظ جميع المفاتيح عبر Replit Secrets (لا في الكود).
+   - استخدام UptimeRobot/Replit Agent لمنع النوم التلقائي.
+   - إمكانية تشغيل background tasks عبر threading/async مع Replit’s AI Agent.
+
+معايير القبول (Acceptance Criteria):
+1. تشغيل المشروع في Replit يفعّل:
+   - job لجلب مقالات جديدة وتخزينها.
+   - معالجة آلية عبر Gemini.
+   - جدولة نشر للقناة.
+2. جميع الرسائل المنشورة عربية بالكامل (العنوان + الملخص + التقييم).
+3. كل فكرة جديدة تعتبر محتوى أصلي للقناة (لا تذكر المصدر).
+4. دعم صور عالية الجودة من Unsplash.
+5. المشرف يستطيع التحكم عبر أوامر البوت.
+6. الكود modular، حديث، قابل للتوسعة.
+
+المخرجات المطلوبة من المولّد:
+- شجرة المشروع كاملة (app/, bot/, services/, db/, utils/).
+- ملفات أساسية:
+  - app/bot.py (منطق البوت)
+  - app/scheduler.py (جدولة)
+  - app/services/gemini.py
+  - app/services/newsapi.py
+  - app/services/finnhub.py
+  - app/services/alphavantage.py
+  - app/services/coingecko.py
+  - app/services/unsplash.py
+  - app/db/models.py
+  - app/db/session.py
+  - app/main.py (تشغيل موحد)
+  - prompts/gemini_investment_prompt.txt
+- ملف requirements.txt محدث (python-telegram-bot, httpx, sqlalchemy, apscheduler, fastapi, uvicorn, structlog, pydantic, psycopg2-binary أو asyncpg).
+- ملف .replit لتشغيل app/main.py.
+- ملف README يشرح الإعداد والتشغيل داخل Replit.
